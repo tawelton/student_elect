@@ -14,14 +14,14 @@
             <input type="text" id=" ${form['username'].auto_id }" name="${ form['username'].name}" value="" class="form-control mb-4" placeholder="E-mail or Username">
 
             <!-- Password -->
-            <input type="password" id="${ form['password'].auto_id }" name="${ form['password'].name }" value="${ form['password'].value }" class="form-control mb-4" placeholder="Password">
+            <input type="password" id="${ form['password'].auto_id }" name="${ form['password'].name }" class="form-control mb-4" placeholder="Password">
 
             <div class="d-flex justify-content-around">
                 <div>
                     <!-- Remember me -->
                     <div class="custom-control custom-checkbox">
-                        <input type="checkbox" class="custom-control-input" id="id_remember_me">
-                        <label class="custom-control-label" for="${ form['remember_me'].id_for_label }" value="${ form['remember_me'].value }">Remember me</label>
+                        <input type="checkbox" class="custom-control-input" id="${ form['remember_me'].id_for_label }" name="${ form['remember_me'].name }">
+                        <label class="custom-control-label" for="${ form['remember_me'].id_for_label }">Remember me</label>
                     </div>
                 </div>
                 <div>

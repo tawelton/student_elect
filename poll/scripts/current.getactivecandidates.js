@@ -2,7 +2,6 @@
 
 $((function(context) {
     return function() {
-
         var votes = {
             'candidates': []
         }
@@ -18,7 +17,8 @@ $((function(context) {
             
 
                 if (element.attr('data-checked') == 'unchecked') {
-                    if (votes['candidates'].length < context.votelimit) {
+                    console.log(context.voteLimit);
+                    if (context.voteLimit && votes['candidates'].length < context.voteLimit) {
                         element.attr('data-checked','checked');
                         votes['candidates'].push(candidateID);
                         
@@ -30,7 +30,7 @@ $((function(context) {
                         }
                     }
                     else {
-                        alert('You may only pick ' + context.votelimit + ' ' + (parseInt(context.votelimit) == 1 ? 'candidate' : 'candidates'));
+                        alert('You may only pick ' + context.voteLimit + ' ' + (parseInt(context.voteLimit) == 1 ? 'candidate' : 'candidates'));
                     }
                 }
                 else {
@@ -66,7 +66,7 @@ $((function(context) {
                     setTimeout(function(){location.href = '/poll/' + context.username + '/current/'}, 8000);
                 },
                 error: function (content) {
-                    alert('Error submitting votes. Make sure you are only selecting ' + context.votelimit + ' candidates');
+                    alert('Error submitting votes. Make sure you are only selecting ' + context.voteLimit + ' candidates');
                 }
               });
         });

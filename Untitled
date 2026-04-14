@@ -1,0 +1,6 @@
+tanner@homeserver:~$: command not found
+curl: (56) Recv failure: Connection reset by peer
+-bash: syntax error near unexpected token `56'
+-bash: syntax error near unexpected token `56'
+tanner@homeserver:~$: command not found
+tanner@homeserver:~$ 

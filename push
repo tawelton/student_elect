@@ -1,0 +1,64 @@
+#!/bin/sh
+set -eu
+
+if [ "${1:-}" = "--help" ] || [ "${1:-}" = "-h" ]; then
+    echo "Usage: ./push [tag]"
+    echo
+    echo "Builds the app image for linux/amd64 and pushes it to the registry."
+    echo
+    echo "Defaults:"
+    echo "  registry: ${REGISTRY:-registry.tannerwelton.com}"
+    echo "  image:    ${IMAGE_NAME:-student_elect}"
+    echo "  tag:      latest"
+    echo
+    echo "Optional environment variables:"
+    echo "  REGISTRY=registry.tannerwelton.com"
+    echo "  IMAGE_NAME=student_elect"
+    echo "  PLATFORM=linux/amd64"
+    echo "  PUSH_LATEST=1"
+    exit 0
+fi
+
+REGISTRY="${REGISTRY:-registry.tannerwelton.com}"
+IMAGE_NAME="${IMAGE_NAME:-student_elect}"
+PLATFORM="${PLATFORM:-linux/amd64}"
+TAG="${1:-latest}"
+PUSH_LATEST="${PUSH_LATEST:-1}"
+BUILDER_NAME="${BUILDER_NAME:-student-elect-builder}"
+
+SCRIPT_DIR="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
+IMAGE_REF="${REGISTRY}/${IMAGE_NAME}:${TAG}"
+LATEST_REF="${REGISTRY}/${IMAGE_NAME}:latest"
+
+if ! docker buildx version >/dev/null 2>&1; then
+    echo "docker buildx is required but not available." >&2
+    exit 1
+fi
+
+if ! docker buildx inspect "$BUILDER_NAME" >/dev/null 2>&1; then
+    echo "Creating buildx builder: $BUILDER_NAME"
+    docker buildx create --name "$BUILDER_NAME" --use >/dev/null
+else
+    docker buildx use "$BUILDER_NAME" >/dev/null
+fi
+
+docker buildx inspect --bootstrap >/dev/null
+
+echo "Building and pushing $IMAGE_REF for $PLATFORM"
+
+if [ "$PUSH_LATEST" = "1" ] && [ "$TAG" != "latest" ]; then
+    docker buildx build \
+        --platform "$PLATFORM" \
+        --tag "$IMAGE_REF" \
+        --tag "$LATEST_REF" \
+        --push \
+        "$SCRIPT_DIR"
+    echo "Pushed $IMAGE_REF and $LATEST_REF"
+else
+    docker buildx build \
+        --platform "$PLATFORM" \
+        --tag "$IMAGE_REF" \
+        --push \
+        "$SCRIPT_DIR"
+    echo "Pushed $IMAGE_REF"
+fi

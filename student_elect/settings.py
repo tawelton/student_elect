@@ -11,7 +11,6 @@ https://docs.djangoproject.com/en/2.1/ref/settings/
 """
 
 import os
-import shutil
 
 # Build paths inside the project like this: os.path.join(BASE_DIR, ...)
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -20,13 +19,26 @@ BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/2.1/howto/deployment/checklist/
 
+def env_bool(name, default=False):
+    value = os.getenv(name)
+    if value is None:
+        return default
+    return value.strip().lower() in ('1', 'true', 'yes', 'on')
+
+
+def env_list(name, default=''):
+    value = os.getenv(name, default)
+    return [item.strip() for item in value.split(',') if item.strip()]
+
+
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = '##SECRETKEY##'
+SECRET_KEY = os.getenv('DJANGO_SECRET_KEY', 'change-me-in-production')
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = False
+DEBUG = env_bool('DJANGO_DEBUG', False)
 
-ALLOWED_HOSTS = [## Allowed Hosts ##]
+ALLOWED_HOSTS = env_list('DJANGO_ALLOWED_HOSTS', 'localhost,127.0.0.1')
+CSRF_TRUSTED_ORIGINS = env_list('DJANGO_CSRF_TRUSTED_ORIGINS', '')
 
 
 # Application definition
@@ -90,7 +102,7 @@ LOGIN_URL = '/account/login/'
 
 MEDIA_URL = '/media/'
 
-MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
+MEDIA_ROOT = os.getenv('DJANGO_MEDIA_ROOT', '/vol/web/media')
 
 
 # Database
@@ -98,12 +110,12 @@ MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 
 DATABASES = {
     'default': {
-        'ENGINE': 'django.db.backends.psycopg2',
-        'NAME': 'student_elect',
-        'USER': '##USERNAME##',
-        'PASSWORD': '##PASSWORD##',
-        'HOST': 'localhost',
-        'PORT': '',
+        'ENGINE': 'django.db.backends.postgresql',
+        'NAME': os.getenv('POSTGRES_DB', 'student_elect'),
+        'USER': os.getenv('POSTGRES_USER', 'student_elect'),
+        'PASSWORD': os.getenv('POSTGRES_PASSWORD', 'student_elect'),
+        'HOST': os.getenv('POSTGRES_HOST', 'db'),
+        'PORT': os.getenv('POSTGRES_PORT', '5432'),
     }
 }
 
@@ -146,11 +158,12 @@ USE_TZ = False
 # https://docs.djangoproject.com/en/2.1/howto/static-files/
 
 STATIC_URL = '/static/'
-STATICFILES_DIRS = (
-    # SECURITY WARNING: this next line must be commented out at deployment
-    BASE_DIR,
-)
-STATIC_ROOT = os.path.join(BASE_DIR, 'static')
+# This project keeps static assets in legacy top-level app folders
+# (for example dashboard/scripts and homepage/styles) rather than
+# Django's conventional app/static directories, so production
+# collectstatic must sweep the project root as well.
+STATICFILES_DIRS = (BASE_DIR,)
+STATIC_ROOT = os.getenv('DJANGO_STATIC_ROOT', '/vol/web/static')
 
 
 # A logger for DMP

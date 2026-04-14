@@ -1,0 +1,17 @@
+.git
+.gitignore
+.env
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.DS_Store
+bin/
+data/
+include/
+lib/
+seed-data/
+student_electenv/
+media/
+static/
+staticfiles/

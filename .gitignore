@@ -1,0 +1,16 @@
+.env
+backups/
+data/*
+!data/postgres/
+!data/static/
+!data/media/
+data/postgres/*
+!data/postgres/.gitkeep
+data/static/*
+!data/static/.gitkeep
+data/media/*
+!data/media/.gitkeep
+seed-data/*
+!seed-data/.gitkeep
+__pycache__/
+*.pyc
